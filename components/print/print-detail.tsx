@@ -1,192 +1,108 @@
-"use client"
+"use client";
 
-import * as React from 'react'
-import Image from 'next/image'
-import { Background } from '@/components/ui/background'
-import { Button } from '@/components/ui/button'
-import { PrintType } from '@/components/print/print-type'
+import * as React from "react";
+import Image from "next/image";
+import { Background } from "@/components/ui/background";
+import { Button } from "@/components/ui/button";
+import { PrintType } from "@/components/print/print-type";
+import { PrintsLightbox } from "@/components/print/prints-lightbox";
 
 type PrintImage = {
-  src: string
-  alt: string
-}
+  src: string;
+  alt: string;
+};
 
-export const PrintDetail: React.FC<{print: PrintType}> = ({ print }) => {
+export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
   const images: PrintImage[] = React.useMemo(
     () =>
-      (print.Images || []).map((img) => ({
+      Array.from(
+        new Set([print.MainImage, ...(print.Images || [])].filter(Boolean)),
+      ).map((img) => ({
         src: img,
         alt: print.Title,
       })),
-    [print.Images, print.Title]
-  )
+    [print.MainImage, print.Images, print.Title],
+  );
 
-  const imagesSize = images.length
-  const [currentIndex, setCurrentIndex] = React.useState<number>(0)
+  const imagesSize = images.length;
+  const [currentIndex, setCurrentIndex] = React.useState<number>(0);
 
-  const [isLightboxOpen, setIsLightboxOpen] = React.useState(false)
-  const [zoom, setZoom] = React.useState(1) // 1 = 100%
-  const [offset, setOffset] = React.useState({ x: 0, y: 0 })
-
-  // for drag/pan
-  const [isDragging, setIsDragging] = React.useState(false);
-  const lastPosRef = React.useRef({ x: 0, y: 0 })
-
-  // for swipe on mobile
-  const touchStartXRef = React.useRef<number | null>(null)
-  const touchEndXRef = React.useRef<number | null>(null)
-
-  const currentImage = images[currentIndex]
+  const [isLightboxOpen, setIsLightboxOpen] = React.useState(false);
+  const currentImage = images[currentIndex];
 
   const clampIndex = React.useCallback(
     (index: number) => {
-      if (imagesSize === 0) return 0
-      if (index < 0) return imagesSize - 1
-      if (index >= imagesSize) return 0
-      return index
+      if (imagesSize === 0) return 0;
+      if (index < 0) return imagesSize - 1;
+      if (index >= imagesSize) return 0;
+      return index;
     },
-    [imagesSize]
-  )
+    [imagesSize],
+  );
 
   const goToIndex = React.useCallback(
     (index: number) => {
-      if (!imagesSize) return
-      setCurrentIndex(clampIndex(index))
+      if (!imagesSize) return;
+      setCurrentIndex(clampIndex(index));
     },
-    [clampIndex, imagesSize]
-  )
+    [clampIndex, imagesSize],
+  );
 
   const scrollPrev = React.useCallback(() => {
-    goToIndex(currentIndex - 1)
-  }, [currentIndex, goToIndex])
+    goToIndex(currentIndex - 1);
+  }, [currentIndex, goToIndex]);
 
   const scrollNext = React.useCallback(() => {
-    goToIndex(currentIndex + 1)
-  }, [currentIndex, goToIndex])
+    goToIndex(currentIndex + 1);
+  }, [currentIndex, goToIndex]);
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      if (isLightboxOpen) return;
       if (event.key === "ArrowLeft") {
-        event.preventDefault()
-        scrollPrev()
+        event.preventDefault();
+        scrollPrev();
       } else if (event.key === "ArrowRight") {
-        event.preventDefault()
-        scrollNext()
+        event.preventDefault();
+        scrollNext();
       } else if (event.key === "Escape" && isLightboxOpen) {
-        event.preventDefault()
-        setIsLightboxOpen(false)
+        event.preventDefault();
+        setIsLightboxOpen(false);
       }
     },
-    [scrollPrev, scrollNext, isLightboxOpen]
-  )
-
-  // zoom controls
-  const handleZoomIn = () => {
-    setZoom((z) => Math.min(z + 0.1, 3)) // allow up to 300%
-  }
-
-  const handleZoomOut = () => {
-    setZoom((z) => Math.max(z - 0.1, 0.5)) // min 50%
-  }
-
-  const handleResetZoom = () => {
-    setZoom(1)
-    setOffset({ x: 0, y: 0 })
-  }
-
-  // drag / pan handlers for lightbox
-  const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    setIsDragging(true)
-    lastPosRef.current = { x: e.clientX, y: e.clientY }
-  }
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!isDragging) return
-    const dx = e.clientX - lastPosRef.current.x
-    const dy = e.clientY - lastPosRef.current.y
-    lastPosRef.current = { x: e.clientX, y: e.clientY }
-    setOffset((prev) => ({ x: prev.x + dx, y: prev.y + dy }))
-  }
-
-  const handleMouseUp = () => {
-    setIsDragging(false)
-  }
-
-  const handleMouseLeave = () => {
-    setIsDragging(false)
-  }
-
-  // touch swipe + pan
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    const touch = e.touches[0]
-    touchStartXRef.current = touch.clientX
-    touchEndXRef.current = touch.clientX
-    setIsDragging(true)
-    lastPosRef.current = { x: touch.clientX, y: touch.clientY }
-  }
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    const touch = e.touches[0]
-    touchEndXRef.current = touch.clientX
-
-    if (!isDragging) return
-    const dx = touch.clientX - lastPosRef.current.x
-    const dy = touch.clientY - lastPosRef.current.y
-    lastPosRef.current = { x: touch.clientX, y: touch.clientY }
-    setOffset((prev) => ({ x: prev.x + dx, y: prev.y + dy }))
-  }
-
-  const handleTouchEnd = () => {
-    setIsDragging(false)
-    const startX = touchStartXRef.current
-    const endX = touchEndXRef.current
-    if (startX !== null && endX !== null) {
-      const delta = endX - startX
-      const threshold = 50 // px
-      if (delta > threshold) {
-        scrollPrev()
-      } else if (delta < -threshold) {
-        scrollNext()
-      }
-    }
-    touchStartXRef.current = null
-    touchEndXRef.current = null
-  }
+    [scrollPrev, scrollNext, isLightboxOpen],
+  );
 
   const openLightbox = () => {
-    if (!currentImage) return
-    setIsLightboxOpen(true)
-    handleResetZoom()
-  }
-
-  const closeLightbox = () => {
-    setIsLightboxOpen(false)
-  }
+    if (!currentImage) return;
+    setIsLightboxOpen(true);
+  };
 
   return (
-    <div onKeyDownCapture={handleKeyDown} tabIndex={0} className="outline-none">
-      {/* Top section: image + info */}
-      <section className="relative container mx-auto px-4 py-8 bg-surface/80">
-        {/* background accents */}
-        <Background />
-
-        <div className="relative flex flex-col md:flex-row gap-8 rounded-lg p-4">
+    <div
+      onKeyDownCapture={handleKeyDown}
+      className="relative min-h-screen bg-background px-8 py-8 text-foreground sm:px-12 sm:py-12"
+    >
+      <Background />
+      <div className="relative z-10 mx-auto w-full max-w-7xl space-y-8">
+        <section className="grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           {/* Image area (thumbnails + main) */}
-          <div className="flex-1 flex flex-col md:flex-row gap-4">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row">
             {/* Thumbnails */}
-            <div className="order-2 md:order-1 md:w-24 flex md:flex-col gap-2
-                            overflow-x-auto md:overflow-y-auto md:max-h-[70vh]">
+            <div className="order-2 flex min-w-0 gap-2 overflow-x-auto p-1 sm:order-1 sm:max-h-[32rem] sm:w-24 sm:shrink-0 sm:flex-col sm:overflow-y-auto">
               {images.map((img, index) => (
                 <button
                   key={img.src + index}
                   type="button"
                   onClick={() => goToIndex(index)}
+                  aria-label={`Переглянути зображення ${index + 1}`}
+                  aria-pressed={index === currentIndex}
                   className={`relative flex-shrink-0 w-20 h-20 rounded-md
                               overflow-hidden transition border ${
-                    index === currentIndex
-                      ? "border-accent ring-2 ring-accent/60"
-                      : "border-border"
-                  }`}
+                                index === currentIndex
+                                  ? "border-accent ring-2 ring-accent/60"
+                                  : "border-border"
+                              }`}
                 >
                   <Image
                     src={img.src}
@@ -200,9 +116,7 @@ export const PrintDetail: React.FC<{print: PrintType}> = ({ print }) => {
             </div>
 
             {/* Main image */}
-            <div className="order-1 md:order-2 relative flex-1 min-h-[260px]
-                            md:min-h-[420px] rounded-md overflow-hidden
-                            bg-black/5 dark:bg-white/5">
+            <div className="order-1 relative h-72 min-w-0 overflow-hidden rounded-2xl border border-border bg-card shadow-sm sm:order-2 sm:h-[32rem] sm:flex-1">
               {currentImage && (
                 <>
                   <Image
@@ -210,7 +124,7 @@ export const PrintDetail: React.FC<{print: PrintType}> = ({ print }) => {
                     alt={currentImage.alt}
                     fill
                     priority
-                    sizes="(min-width: 768px) 60vw, 100vw"
+                    sizes="(min-width: 1280px) 720px, (min-width: 1024px) 60vw, 100vw"
                     className="object-contain cursor-zoom-in"
                     loading="eager"
                     onClick={openLightbox}
@@ -220,9 +134,9 @@ export const PrintDetail: React.FC<{print: PrintType}> = ({ print }) => {
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="absolute top-1/2 left-3 z-20 -translate-y-1/2
-                               w-9 h-9 rounded-full bg-surface/80 hover:bg-surface
-                               border-border text-foreground"
+                    className="absolute top-1/2 left-3 z-20 -translate-y-1/2 w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
+                    aria-label="Попереднє зображення"
+                    disabled={imagesSize < 2}
                     onClick={scrollPrev}
                   >
                     <svg
@@ -244,9 +158,9 @@ export const PrintDetail: React.FC<{print: PrintType}> = ({ print }) => {
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="absolute top-1/2 right-3 z-20 -translate-y-1/2
-                               w-9 h-9 rounded-full bg-surface/80 hover:bg-surface
-                               border-border text-foreground"
+                    className="absolute top-1/2 right-3 z-20 -translate-y-1/2 w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
+                    aria-label="Наступне зображення"
+                    disabled={imagesSize < 2}
                     onClick={scrollNext}
                   >
                     <svg
@@ -264,10 +178,10 @@ export const PrintDetail: React.FC<{print: PrintType}> = ({ print }) => {
                     </svg>
                   </Button>
 
-                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2
-                                  px-3 py-1 rounded-full text-xs bg-accent/80
-                                  text-accent-foreground">
-                    {imagesSize > 0 ? `${currentIndex + 1} / ${imagesSize}` : "0 / 0"}
+                  <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-xs bg-accent/80 text-accent-foreground">
+                    {imagesSize > 0
+                      ? `${currentIndex + 1} / ${imagesSize}`
+                      : "0 / 0"}
                   </div>
                 </>
               )}
@@ -275,210 +189,40 @@ export const PrintDetail: React.FC<{print: PrintType}> = ({ print }) => {
           </div>
 
           {/* Info area – right on desktop, under images on mobile */}
-          {print.Properties && (
-            <div className="md:w-1/3 rounded-2xl border bg-slate-100/90
-                            border-slate-200/70 shadow-2xl backdrop-blur-md
-                            px-6 py-8 dark:border-slate-700/70 dark:bg-slate-800/90">
-              <h1 className="text-2xl md:text-3xl font-bold mb-4 text-foreground">
-                {print.Title}
-              </h1>
+          <div className="min-w-0 break-words rounded-2xl border border-border/70 bg-card/90 px-6 py-8 text-card-foreground shadow-sm backdrop-blur-md">
+            <h1 className="text-2xl md:text-3xl font-bold mb-4 text-foreground">
+              {print.Title}
+            </h1>
+            {Boolean(print.Properties?.length) && (
               <ul role="list" className="list-disc space-y-2 pl-4 text-sm">
-                {print.Properties.map((property, index) => (
-                  <li className="text-text-muted" key={index}>
+                {print.Properties?.map((property, index) => (
+                  <li className="text-muted-foreground" key={index}>
                     <span className="text-foreground">{property}</span>
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
-        </div>
-      </section>
+            )}
+          </div>
+        </section>
 
-      {/* Description section */}
-      <section className="container mx-auto px-4 pb-12">
-        <div className="rounded-2xl border bg-slate-100/90 border-slate-200/70
-                        shadow-2xl backdrop-blur-md px-6 py-8
-                        dark:border-slate-700/70 dark:bg-slate-800/90">
+        {/* Description section */}
+        <section className="min-w-0 break-words rounded-2xl border border-border/70 bg-card/90 px-6 py-8 text-card-foreground shadow-sm backdrop-blur-md">
           <h2 className="text-xl font-bold mb-3 text-foreground">Опис</h2>
           {print.Description && (
-            <p className="whitespace-pre-line text-foreground/80">
+            <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
               {print.Description}
             </p>
           )}
-        </div>
-      </section>
+        </section>
+      </div>
 
-      {/* Lightbox */}
       {isLightboxOpen && currentImage && (
-        <div
-          className="fixed inset-0 z-50 flex flex-col bg-black/80"
-          role="dialog"
-          aria-modal="true"
-        >
-          {/* Top bar */}
-          <div className="flex items-center justify-between px-4 py-3
-                          bg-black/60 text-foreground">
-            <div className="text-sm">
-              {print.Title} · {currentIndex + 1}/{imagesSize}
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs">{Math.round(zoom * 100)}%</span>
-              <Button
-                type="button"
-                size="icon"
-                variant="outline"
-                className="h-8 w-8 border-border bg-surface
-                           text-foreground hover:bg-surface/80"
-                onClick={handleZoomOut}
-              >
-                -
-              </Button>
-              <Button
-                type="button"
-                size="icon"
-                variant="outline"
-                className="h-8 w-8 border-border bg-surface
-                           text-foreground hover:bg-surface/80"
-                onClick={handleZoomIn}
-              >
-                +
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                className="h-8 px-3 text-xs border-border bg-surface
-                           text-foreground hover:bg-surface/80"
-                onClick={handleResetZoom}
-              >
-                Reset
-              </Button>
-              <Button
-                type="button"
-                size="icon"
-                variant="outline"
-                className="h-8 w-8 border-border bg-surface
-                           text-foreground hover:bg-surface/80"
-                onClick={closeLightbox}
-              >
-                ✕
-              </Button>
-            </div>
-          </div>
-
-          {/* Image area */}
-          <div
-            className="relative flex-1 overflow-hidden cursor-grab active:cursor-grabbing"
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            onMouseLeave={handleMouseLeave}
-            onTouchStart={handleTouchStart}
-            onTouchMove={handleTouchMove}
-            onTouchEnd={handleTouchEnd}
-          >
-            {/* Prev / Next on sides */}
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="absolute top-1/2 left-4 -translate-y-1/2 z-50
-                         rounded-full bg-black/70 border-border
-                         text-foreground hover:bg-black/80"
-              onClick={scrollPrev}
-            >
-              <svg
-                className="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-              >
-                <path
-                  d="M15 18l-6-6 6-6"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="absolute top-1/2 right-4 -translate-y-1/2 z-50
-                         rounded-full bg-black/70 border-border
-                         text-foreground hover:bg-black/80"
-              onClick={scrollNext}
-            >
-              <svg
-                className="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-              >
-                <path
-                  d="M9 6l6 6-6 6"
-                  strokeWidth={2}
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </Button>
-
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div
-                style={{
-                  transform: `translate(${offset.x}px, ${offset.y}px) scale(${zoom})`,
-                  transition: isDragging ? "none" : "transform 0.1s ease-out",
-                }}
-              >
-                <Image
-                  src={currentImage.src}
-                  alt={currentImage.alt}
-                  width={1200}
-                  height={800}
-                  style={{
-                    width: "auto",
-                    height: "auto",
-                    maxWidth: "90vw",
-                    maxHeight: "80vh",
-                  }}
-                  className="object-contain select-none"
-                  loading="eager"
-                  draggable={false}
-                  priority
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Thumbnail strip inside lightbox */}
-          <div className="w-full px-4 py-3 flex gap-2 overflow-x-auto
-                          justify-center bg-black/80">
-            {images.map((img, index) => (
-              <button
-                key={img.src + index}
-                type="button"
-                onClick={() => goToIndex(index)}
-                className={`relative flex-shrink-0 w-16 h-16 rounded-md
-                            overflow-hidden border ${
-                  index === currentIndex
-                    ? "border-accent ring-2 ring-accent/70"
-                    : "border-border"
-                }`}
-              >
-                <Image
-                  src={img.src}
-                  alt={img.alt}
-                  fill
-                  sizes="64px"
-                  className="object-contain"
-                  loading="eager"
-                />
-              </button>
-            ))}
-          </div>
-        </div>
+        <PrintsLightbox
+          print={print}
+          initialImage={currentImage.src}
+          onClose={() => setIsLightboxOpen(false)}
+        />
       )}
     </div>
   );
-}
+};
