@@ -41,14 +41,42 @@ function getPublicImageUrl(
     .publicUrl;
 }
 
-// Loaders throw on query errors: a failed page refresh then keeps serving the
-// last good page instead of caching an empty one.
+// "*" also works on a database that has no English columns yet.
+const PRINT_COLUMNS = "*, print_images(bucket_id, object_path, is_main)";
+
+// Postgres error for an ID that is not a valid UUID.
+const INVALID_ID_ERROR = "22P02";
+
+function toPrint(
+  supabase: ReturnType<typeof createSupabaseClient>,
+  item: PrintRow,
+  locale: Locale,
+): PrintType {
+  const images = item.print_images.map((image) =>
+    getPublicImageUrl(supabase, image.bucket_id, image.object_path),
+  );
+  const english = locale === "en";
+  const mainIndex = item.print_images.findIndex((image) => image.is_main);
+
+  return {
+    Id: item.id,
+    Title: item.title,
+    // Untranslated prints fall back to Ukrainian.
+    Description: (english && item.description_en) || item.description,
+    Properties: (english && item.properties_en) || item.properties || undefined,
+    // Fall back to the first image when no published image is marked as main.
+    MainImage: images[Math.max(0, mainIndex)] ?? "",
+    Images: images,
+  };
+}
+
+// Loaders throw on query errors, so a failure is never shown or cached as an
+// empty page.
 export async function GetPrintsList(locale: Locale): Promise<PrintType[]> {
   const supabase = createSupabaseClient();
   const { data, error } = await supabase
     .from("prints")
-    // "*" also works on a database that has no English columns yet.
-    .select("*, print_images(bucket_id, object_path, is_main)")
+    .select(PRINT_COLUMNS)
     .eq("is_published", true)
     .eq("print_images.is_published", true)
     .order("created_at")
@@ -59,25 +87,29 @@ export async function GetPrintsList(locale: Locale): Promise<PrintType[]> {
 
   if (error) throw error;
 
-  return data.map((item) => {
-    const images = item.print_images.map((image) =>
-      getPublicImageUrl(supabase, image.bucket_id, image.object_path),
-    );
-    const english = locale === "en";
-    const mainIndex = item.print_images.findIndex((image) => image.is_main);
+  return data.map((item) => toPrint(supabase, item, locale));
+}
 
-    return {
-      Id: item.id,
-      Title: item.title,
-      // Untranslated prints fall back to Ukrainian.
-      Description: (english && item.description_en) || item.description,
-      Properties:
-        (english && item.properties_en) || item.properties || undefined,
-      // Fall back to the first image when no published image is marked as main.
-      MainImage: images[Math.max(0, mainIndex)] ?? "",
-      Images: images,
-    };
-  });
+/** Returns null when there is no published print with this ID. */
+export async function GetPrint(
+  id: string,
+  locale: Locale,
+): Promise<PrintType | null> {
+  const supabase = createSupabaseClient();
+  const { data, error } = await supabase
+    .from("prints")
+    .select(PRINT_COLUMNS)
+    .eq("id", id)
+    .eq("is_published", true)
+    .eq("print_images.is_published", true)
+    .order("display_order", { referencedTable: "print_images" })
+    .order("id", { referencedTable: "print_images" })
+    .maybeSingle<PrintRow>();
+
+  if (error?.code === INVALID_ID_ERROR) return null;
+  if (error) throw error;
+
+  return data && toPrint(supabase, data, locale);
 }
 
 export async function GetHeadersList(): Promise<HeaderInfo[]> {

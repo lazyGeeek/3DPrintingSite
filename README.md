@@ -66,4 +66,5 @@ while these are empty, the Ukrainian text is shown.
 ## Deployment
 
 Vercel hosts the site and needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
-Pages are static and refresh from Supabase at most once an hour.
+The gallery and print pages load from Supabase on every visit. The home page is
+static and refreshes at most once an hour.

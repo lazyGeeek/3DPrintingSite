@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GetHeadersList, GetPrintsList, GetShowcaseImages } from "./client";
+import {
+  GetHeadersList,
+  GetPrint,
+  GetPrintsList,
+  GetShowcaseImages,
+} from "./client";
 
 // Only the network is faked, so the real supabase-js query builder and
 // public URL generation are exercised. SUPABASE_URL is set in vitest.config.mts.
@@ -112,6 +117,34 @@ describe("GetPrintsList", () => {
   });
 });
 
+describe("GetPrint", () => {
+  it("loads one published print in the requested language", async () => {
+    respondWith([{ ...printRow, description_en: "English text" }]);
+
+    const print = await GetPrint("print-1", "en");
+    expect(print?.Description).toBe("English text");
+    expect(print?.MainImage).toBe(`${STORAGE}/images/griffin/G_2.JPEG`);
+
+    const { searchParams } = requestedUrl();
+    expect(searchParams.get("id")).toBe("eq.print-1");
+    expect(searchParams.get("is_published")).toBe("eq.true");
+    expect(searchParams.get("print_images.is_published")).toBe("eq.true");
+    expect(searchParams.get("print_images.order")).toBe(
+      "display_order.asc,id.asc",
+    );
+  });
+
+  it("returns null when the print does not exist", async () => {
+    respondWith([]);
+    expect(await GetPrint("print-1", "uk")).toBeNull();
+  });
+
+  it("returns null when the ID is not valid", async () => {
+    respondWith({ code: "22P02", message: "invalid input syntax" }, 400);
+    expect(await GetPrint("nope", "uk")).toBeNull();
+  });
+});
+
 describe("GetHeadersList", () => {
   it("maps the light and dark paths of published headers", async () => {
     respondWith([
@@ -171,6 +204,7 @@ describe("GetShowcaseImages", () => {
 describe("query errors", () => {
   it.each([
     ["GetPrintsList", () => GetPrintsList("uk")],
+    ["GetPrint", () => GetPrint("print-1", "uk")],
     ["GetHeadersList", GetHeadersList],
     ["GetShowcaseImages", GetShowcaseImages],
   ])("%s throws so an empty page is never cached", async (_name, load) => {

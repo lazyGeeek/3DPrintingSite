@@ -3,23 +3,13 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 
 import { PrintDetail } from "@/components/print/print-detail";
-import { PrintType } from "@/components/print/print-type";
 
-import { routing } from "@/i18n/routing";
-import { GetPrintsList } from "@/lib/supabase/client";
+import { GetPrint } from "@/lib/supabase/client";
 
-// Rebuild in the background at most once an hour to pick up Supabase changes.
-export const revalidate = 3600;
+// Rendered on every request, so Supabase changes show up right away.
+export const dynamic = "force-dynamic";
 
-export async function generateStaticParams(): Promise<{ id: string }[]> {
-  const prints = await GetPrintsList(routing.defaultLocale);
-
-  return prints.map((print) => ({
-    id: String(print.Id),
-  }));
-}
-
-export default async function PrintsPage({
+export default async function PrintPage({
   params,
 }: {
   params: Promise<{ locale: string; id: string }>;
@@ -27,8 +17,7 @@ export default async function PrintsPage({
   const { locale, id } = await params;
   setRequestLocale(locale as Locale);
 
-  const prints = await GetPrintsList(locale as Locale);
-  const print = prints.find((item: PrintType) => item.Id === id);
+  const print = await GetPrint(id, locale as Locale);
 
   if (!print) {
     notFound();
