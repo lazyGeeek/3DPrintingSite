@@ -1,4 +1,6 @@
-import Link from "next/link";
+import type { Locale } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 
 import { Background } from "@/components/ui/background";
@@ -8,18 +10,30 @@ import { ShowcaseCarousel } from "@/components/print/showcase-carousel";
 
 import {
   createSupabaseClient,
-  GetHeadersList,
   GetShowcaseImages,
   GetPrintsList,
 } from "@/lib/supabase/client";
 
-export default async function Home() {
-  const { data: mainImage } = createSupabaseClient()
-    .storage.from("faceless_void")
-    .getPublicUrl("IMG_2460.JPG");
+// Rebuild in the background at most once an hour to pick up Supabase changes.
+export const revalidate = 3600;
 
-  const headers = await GetHeadersList();
-  const prints = await GetPrintsList();
+export default async function Home({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  setRequestLocale(locale as Locale);
+  const t = await getTranslations();
+
+  const { data: mainImage } = createSupabaseClient()
+    .storage.from("images")
+    .getPublicUrl("faceless_void/IMG_2460.JPG");
+
+  // The carousel needs an image for every print.
+  const prints = (await GetPrintsList(locale as Locale)).filter(
+    (print) => print.MainImage,
+  );
   const showcaseImages = await GetShowcaseImages();
 
   return (
@@ -33,13 +47,10 @@ export default async function Home() {
             {/* Text block*/}
             <div className="order-1 max-w-md space-y-4 md:order-1 flex flex-col items-center text-center md:items-start md:text-left">
               <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-                3D-друк та колекційні мініатюри ручного розпису
+                {t("heroTitle")}
               </h2>
 
-              <p className="text-muted-foreground">
-                Від цифрових моделей до готових високодеталізованих фігур та
-                ексклюзивного розпису.
-              </p>
+              <p className="text-muted-foreground">{t("heroText")}</p>
 
               <Button
                 asChild
@@ -50,7 +61,7 @@ export default async function Home() {
                   href="/prints"
                   className="inline-flex items-center justify-center rounded-lg px-12 py-6"
                 >
-                  Відкрити галерею
+                  {t("openGallery")}
                 </Link>
               </Button>
             </div>

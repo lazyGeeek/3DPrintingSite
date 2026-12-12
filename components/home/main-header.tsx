@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import Image from "next/image";
 import { PauseIcon, PlayIcon } from "@heroicons/react/24/solid";
@@ -12,6 +13,7 @@ type Headers = {
 };
 
 export function MainHeader({ headers }: Headers) {
+  const t = useTranslations();
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const visibleSlide = headers.length === 0 ? 0 : activeSlide % headers.length;
@@ -57,7 +59,7 @@ export function MainHeader({ headers }: Headers) {
         <div className="absolute right-6 bottom-6 flex items-center gap-3 sm:right-10 sm:bottom-10">
           <button
             type="button"
-            aria-label={isPaused ? "Resume slide change" : "Pause slide change"}
+            aria-label={isPaused ? t("resumeSlides") : t("pauseSlides")}
             onClick={() => setIsPaused((paused) => !paused)}
             className={cn(
               "grid size-10 place-items-center rounded-full border",

@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/lib/utils";
 
 function InstagramIcon(props: React.SVGProps<SVGSVGElement>) {
@@ -30,14 +32,18 @@ const socialLinks = [
 ];
 
 export function Footer() {
+  const t = useTranslations();
+
   return (
     <footer className="border-t border-border bg-card/95">
       <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-6 py-8 sm:flex-row sm:justify-between lg:px-8">
         <p className="text-center text-sm text-muted-foreground sm:text-left">
-          © {new Date().getFullYear()} 3D Друк
+          © {new Date().getFullYear()} {t("brand")}
         </p>
         <div className="flex items-center gap-3">
-          <span className="text-sm text-muted-foreground">Соц. мережі</span>
+          <span className="text-sm text-muted-foreground">
+            {t("socialMedia")}
+          </span>
           {socialLinks.map(({ name, href, Icon }) => (
             <a
               key={name}

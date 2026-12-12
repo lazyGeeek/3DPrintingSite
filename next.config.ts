@@ -1,26 +1,17 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
+
+const supabaseUrl = process.env.SUPABASE_URL;
+
+if (!supabaseUrl) {
+  throw new Error("SUPABASE_URL is not set");
+}
 
 const nextConfig: NextConfig = {
-  /* config options here */
   reactCompiler: true,
-  output: "export", // Enables static export to `out/`
-  // distDir: '.next',        // Default; keep unless you changed it
   images: {
-    unoptimized: true, // Required for GitHub Pages (no Next.js Image optimizer)
+    remotePatterns: [new URL("/storage/v1/object/public/**", supabaseUrl)],
   },
-  // async headers() {
-  //   return [
-  //     {
-  //       source: '/:path*',
-  //       headers: [
-  //         {
-  //           key: 'X-Robots-Tag',
-  //           value: 'noindex, nofollow, noarchive, nosnippet, noimageindex',
-  //         },
-  //       ],
-  //     },
-  //   ]
-  // },
 };
 
-export default nextConfig;
+export default createNextIntlPlugin()(nextConfig);

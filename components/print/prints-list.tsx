@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/pagination";
 
 import { PrintCard } from "@/components/print/print-card";
+import { useTranslations } from "next-intl";
 import { PrintType } from "@/components/print/print-type";
 
 type Prints = {
@@ -58,6 +59,7 @@ function getPaginationItems(
 }
 
 export const PrintsList = ({ prints }: Prints) => {
+  const t = useTranslations();
   const [currentPage, setCurrentPage] = useState(1);
 
   const totalPages = Math.ceil(prints.length / ITEMS_PER_PAGE);
@@ -86,9 +88,7 @@ export const PrintsList = ({ prints }: Prints) => {
   }
 
   if (prints.length === 0) {
-    return (
-      <p className="text-center text-muted-foreground">No prints found.</p>
-    );
+    return <p className="text-center text-muted-foreground">{t("noPrints")}</p>;
   }
 
   return (
@@ -107,6 +107,8 @@ export const PrintsList = ({ prints }: Prints) => {
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious
+                text={t("previous")}
+                aria-label={t("previousPage")}
                 href="#"
                 aria-disabled={currentPage === 1}
                 className={
@@ -143,7 +145,7 @@ export const PrintsList = ({ prints }: Prints) => {
                   <PaginationLink
                     href="#"
                     isActive={item === currentPage}
-                    aria-label={`Go to page ${item}`}
+                    aria-label={t("goToPage", { page: item })}
                     aria-current={item === currentPage ? "page" : undefined}
                     onClick={(event) => {
                       event.preventDefault();
@@ -158,6 +160,8 @@ export const PrintsList = ({ prints }: Prints) => {
 
             <PaginationItem>
               <PaginationNext
+                text={t("next")}
+                aria-label={t("nextPage")}
                 href="#"
                 aria-disabled={currentPage === totalPages}
                 className={

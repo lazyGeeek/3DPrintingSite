@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -17,6 +18,7 @@ interface Print {
 }
 
 export const PrintCard = ({ print }: Print) => {
+  const t = useTranslations();
   const [isImageHovered, setIsImageHovered] = useState(false);
   const description = print.Description;
   const truncatedDescription =
@@ -80,7 +82,7 @@ export const PrintCard = ({ print }: Print) => {
             >
               <Image
                 src={print.MainImage}
-                alt={`${print.Title} preview`}
+                alt={t("imagePreview", { title: print.Title })}
                 width={1200}
                 height={800}
                 className="block h-auto w-full rounded-xl object-contain"
@@ -115,7 +117,7 @@ export const PrintCard = ({ print }: Print) => {
                 "transition-colors hover:bg-primary-hover",
               )}
             >
-              Детальніше
+              {t("details")}
             </Button>
           </CardContent>
         </Link>
