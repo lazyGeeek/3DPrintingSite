@@ -78,7 +78,7 @@ export default async function Home({
                 className="rounded-lg shadow-lg"
                 alt="Main Image"
                 width={450}
-                height={450}
+                height={600}
                 style={{
                   width: "auto",
                   height: "auto",

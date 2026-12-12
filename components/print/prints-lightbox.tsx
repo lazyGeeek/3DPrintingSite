@@ -122,12 +122,14 @@ export function PrintsLightbox({
       >
         {images.length > 1 && (
           <>
+            {/* Centered with my-auto: a translate would clash with the Button's
+                press effect and move it away from the cursor. */}
             <Button
               type="button"
               variant="outline"
               size="icon"
               aria-label={t("previousImage")}
-              className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-foreground"
+              className="absolute inset-y-0 left-4 z-10 my-auto text-foreground"
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() =>
                 setIndex(
@@ -142,7 +144,7 @@ export function PrintsLightbox({
               variant="outline"
               size="icon"
               aria-label={t("nextImage")}
-              className="absolute right-4 top-1/2 z-10 -translate-y-1/2 text-foreground"
+              className="absolute inset-y-0 right-4 z-10 my-auto text-foreground"
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() =>
                 setIndex((current) => (current + 1) % images.length)

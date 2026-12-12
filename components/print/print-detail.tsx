@@ -111,6 +111,7 @@ export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
                     alt={img.alt}
                     fill
                     sizes="80px"
+                    loading="eager"
                     className="object-contain"
                   />
                 </button>
@@ -136,7 +137,7 @@ export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="absolute top-1/2 left-3 z-20 -translate-y-1/2 w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
+                    className="absolute inset-y-0 left-3 z-20 my-auto w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
                     aria-label={t("previousImage")}
                     disabled={imagesSize < 2}
                     onClick={scrollPrev}
@@ -160,7 +161,7 @@ export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="absolute top-1/2 right-3 z-20 -translate-y-1/2 w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
+                    className="absolute inset-y-0 right-3 z-20 my-auto w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
                     aria-label={t("nextImage")}
                     disabled={imagesSize < 2}
                     onClick={scrollNext}
