@@ -3,6 +3,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 
+// Header (work in progress): uncomment the 4 "Header" parts to show it.
+// import { MainHeader } from "@/components/home/main-header";
 import { Background } from "@/components/ui/background";
 import { Button } from "@/components/ui/button";
 import { PrintsCarousel } from "@/components/print/prints-carousel";
@@ -10,6 +12,7 @@ import { ShowcaseCarousel } from "@/components/print/showcase-carousel";
 
 import {
   createSupabaseClient,
+  // GetHeadersList, // Header
   GetShowcaseImages,
   GetPrintsList,
 } from "@/lib/supabase/client";
@@ -30,6 +33,7 @@ export default async function Home({
     .storage.from("images")
     .getPublicUrl("faceless_void/IMG_2460.JPG");
 
+  // const headers = await GetHeadersList(); // Header
   // The carousel needs an image for every print.
   const prints = (await GetPrintsList(locale as Locale)).filter(
     (print) => print.MainImage,
@@ -38,6 +42,8 @@ export default async function Home({
 
   return (
     <main>
+      {/* Header */}
+      {/* {headers.length > 0 && <MainHeader headers={headers} />} */}
       <section className="home-section-colors min-h-screen bg-background text-foreground flex justify-center px-4 relative">
         {/* background accents */}
         <Background />
