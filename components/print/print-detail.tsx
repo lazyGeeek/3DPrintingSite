@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Background } from "@/components/ui/background";
 import { Button } from "@/components/ui/button";
 import { PrintType } from "@/components/print/print-type";
+import { useTranslations } from "next-intl";
 import { PrintsLightbox } from "@/components/print/prints-lightbox";
 
 type PrintImage = {
@@ -13,6 +14,7 @@ type PrintImage = {
 };
 
 export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
+  const t = useTranslations();
   const images: PrintImage[] = React.useMemo(
     () =>
       Array.from(
@@ -95,7 +97,7 @@ export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
                   key={img.src + index}
                   type="button"
                   onClick={() => goToIndex(index)}
-                  aria-label={`Переглянути зображення ${index + 1}`}
+                  aria-label={t("viewImage", { number: index + 1 })}
                   aria-pressed={index === currentIndex}
                   className={`relative flex-shrink-0 w-20 h-20 rounded-md
                               overflow-hidden transition border ${
@@ -109,6 +111,7 @@ export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
                     alt={img.alt}
                     fill
                     sizes="80px"
+                    loading="eager"
                     className="object-contain"
                   />
                 </button>
@@ -134,8 +137,8 @@ export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="absolute top-1/2 left-3 z-20 -translate-y-1/2 w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
-                    aria-label="Попереднє зображення"
+                    className="absolute inset-y-0 left-3 z-20 my-auto w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
+                    aria-label={t("previousImage")}
                     disabled={imagesSize < 2}
                     onClick={scrollPrev}
                   >
@@ -158,8 +161,8 @@ export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
                     type="button"
                     variant="outline"
                     size="icon"
-                    className="absolute top-1/2 right-3 z-20 -translate-y-1/2 w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
-                    aria-label="Наступне зображення"
+                    className="absolute inset-y-0 right-3 z-20 my-auto w-9 h-9 rounded-full bg-card/80 hover:bg-card border-border text-foreground"
+                    aria-label={t("nextImage")}
                     disabled={imagesSize < 2}
                     onClick={scrollNext}
                   >
@@ -207,7 +210,9 @@ export const PrintDetail: React.FC<{ print: PrintType }> = ({ print }) => {
 
         {/* Description section */}
         <section className="min-w-0 break-words rounded-2xl border border-border/70 bg-card/90 px-6 py-8 text-card-foreground shadow-sm backdrop-blur-md">
-          <h2 className="text-xl font-bold mb-3 text-foreground">Опис</h2>
+          <h2 className="text-xl font-bold mb-3 text-foreground">
+            {t("description")}
+          </h2>
           {print.Description && (
             <p className="whitespace-pre-line leading-relaxed text-muted-foreground">
               {print.Description}

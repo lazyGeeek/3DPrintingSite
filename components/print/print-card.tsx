@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -12,11 +13,15 @@ import { PrintType } from "@/components/print/print-type";
 
 const CHAR_CUT_NUMBER = 200;
 
+// The card and its hover preview share sizes, so the photo is downloaded once.
+const IMAGE_SIZES = "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw";
+
 interface Print {
   print: PrintType;
 }
 
 export const PrintCard = ({ print }: Print) => {
+  const t = useTranslations();
   const [isImageHovered, setIsImageHovered] = useState(false);
   const description = print.Description;
   const truncatedDescription =
@@ -53,7 +58,7 @@ export const PrintCard = ({ print }: Print) => {
                 alt={print.Title}
                 fill
                 priority
-                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                sizes={IMAGE_SIZES}
                 className="object-cover"
                 style={{
                   opacity: isImageHovered ? 0.1 : 1,
@@ -80,9 +85,11 @@ export const PrintCard = ({ print }: Print) => {
             >
               <Image
                 src={print.MainImage}
-                alt={`${print.Title} preview`}
+                alt={t("imagePreview", { title: print.Title })}
                 width={1200}
                 height={800}
+                loading="eager"
+                sizes={IMAGE_SIZES}
                 className="block h-auto w-full rounded-xl object-contain"
               />
             </div>
@@ -115,7 +122,7 @@ export const PrintCard = ({ print }: Print) => {
                 "transition-colors hover:bg-primary-hover",
               )}
             >
-              Детальніше
+              {t("details")}
             </Button>
           </CardContent>
         </Link>

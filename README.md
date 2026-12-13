@@ -47,3 +47,24 @@ Radix red remains reserved for destructive actions and validation errors.
 Photo overlays use the navy `image-overlay` and white `image-foreground` tokens
 in both themes to keep text legible over photographs. Theme-specific header
 images remain supported.
+
+## Tests
+
+Run `npm test` for the unit tests (Vitest). They fake the network, so no Supabase
+credentials are needed. The `test` workflow runs them on every push.
+
+## Languages
+
+Each language has its own URLs (`/uk`, `/en`), handled by `next-intl`. `proxy.ts`
+redirects URLs without a language. UI text lives in `messages/uk.json` and
+`messages/en.json`; add each key to both, the unit tests compare them. Read text
+with `useTranslations()`, or `await getTranslations()` in async components. Import
+`Link` and `usePathname` from `@/i18n/navigation` so links keep the language.
+English print texts come from `description_en` and `properties_en` in Supabase;
+while these are empty, the Ukrainian text is shown.
+
+## Deployment
+
+Vercel hosts the site and needs `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`.
+The gallery and print pages load from Supabase on every visit. The home page is
+static and refreshes at most once an hour.

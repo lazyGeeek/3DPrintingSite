@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 
 import { Card } from "@/components/ui/card";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { PrintType } from "@/components/print/print-type";
 import { PrintsLightbox } from "@/components/print/prints-lightbox";
@@ -18,6 +19,7 @@ const AUTO_SCROLL_SPEED = 60;
 const BUFFER_GROUP_COUNT = 3;
 
 export const PrintsCarousel = ({ prints }: PrintsCarouselProps) => {
+  const t = useTranslations();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const isRecyclingRef = useRef(false);
   const isMouseInsideRef = useRef(false);
@@ -261,12 +263,15 @@ export const PrintsCarousel = ({ prints }: PrintsCarouselProps) => {
               }}
               role="button"
               tabIndex={0}
-              aria-label={`Open ${prints[printIndex].Title} image preview`}
+              aria-label={t("openImagePreview", {
+                title: prints[printIndex].Title,
+              })}
               onPointerLeave={(event) => {
+                // relatedTarget is `window` when the pointer leaves the page.
+                const target: unknown = event.relatedTarget;
                 if (
-                  (event.relatedTarget as Element | null)?.closest(
-                    "[data-prints-preview]",
-                  )
+                  target instanceof Element &&
+                  target.closest("[data-prints-preview]")
                 )
                   return;
                 previewCardRef.current = null;
@@ -320,7 +325,7 @@ export const PrintsCarousel = ({ prints }: PrintsCarouselProps) => {
               width={1200}
               height={800}
               src={preview.print.MainImage}
-              alt={`${preview.print.Title} preview`}
+              alt={t("imagePreview", { title: preview.print.Title })}
               sizes="461px"
               className={cn(
                 "block w-full object-contain",
@@ -337,7 +342,7 @@ export const PrintsCarousel = ({ prints }: PrintsCarouselProps) => {
           <button
             key={direction}
             type="button"
-            aria-label={direction === -1 ? "Scroll left" : "Scroll right"}
+            aria-label={direction === -1 ? t("scrollLeft") : t("scrollRight")}
             className={cn(
               "absolute top-1/2 z-20 -translate-y-1/2 rounded-full bg-image-overlay/80 p-2 text-image-foreground shadow-lg transition-opacity hover:bg-image-overlay",
               "invisible opacity-0 [@media(hover:hover)]:group-hover/prints:visible [@media(hover:hover)]:group-hover/prints:opacity-100",

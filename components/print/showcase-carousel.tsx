@@ -1,6 +1,7 @@
 "use client";
 
 import { Card } from "@/components/ui/card";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
 import Image from "next/image";
@@ -11,6 +12,7 @@ interface ShowcaseCarouselProps {
 }
 
 export const ShowcaseCarousel = ({ prints, amount }: ShowcaseCarouselProps) => {
+  const t = useTranslations();
   const [current, setCurrent] = useState<number>(0);
 
   const numberOfIterItems = prints.length > amount ? amount : prints.length;
@@ -37,7 +39,7 @@ export const ShowcaseCarousel = ({ prints, amount }: ShowcaseCarouselProps) => {
             key={`${image}-${index}`}
             alt={
               index === current % numberOfIterItems
-                ? `Showcase image ${index + 1}`
+                ? t("showcaseImage", { number: index + 1 })
                 : ""
             }
             aria-hidden={index !== current % numberOfIterItems}

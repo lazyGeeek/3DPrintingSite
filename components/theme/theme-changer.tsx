@@ -5,8 +5,10 @@ import { useTheme } from "next-themes";
 
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useTranslations } from "next-intl";
 
 export function ThemeChanger() {
+  const t = useTranslations();
   const [mounted, setMounted] = useState(false);
   const { resolvedTheme, setTheme } = useTheme();
 
@@ -28,7 +30,7 @@ export function ThemeChanger() {
         id="dark-mode"
         checked={resolvedTheme === "dark"}
         onCheckedChange={(checked) => setTheme(checked ? "dark" : "light")}
-        aria-label="Темна тема"
+        aria-label={t("darkTheme")}
       />
     </div>
   );

@@ -1,14 +1,17 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 
 import { useEffect, useState } from "react";
 import { ThemeChanger } from "@/components/theme/theme-changer";
 import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "@/components/language/language-switcher";
+import { useTranslations } from "next-intl";
 
 export const Navbar = () => {
+  const t = useTranslations();
   const [mobileOpen, setMobileOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -27,21 +30,24 @@ export const Navbar = () => {
     <nav className="top-0 z-50 border-b border-border bg-card text-card-foreground shadow-sm">
       <div className="container mx-auto flex items-center justify-between px-4 py-4">
         <Link href="/" className="hover:text-primary-text">
-          3D Друк
+          {t("brand")}
         </Link>
         <div className="hidden md:flex space-x-6">
           <Link href="/" className="block hover:text-primary-text">
-            Головна
+            {t("home")}
           </Link>
           <Link href="/prints" className="hover:text-primary-text">
-            Галерея
+            {t("gallery")}
           </Link>
         </div>
         <div className="flex items-center space-x-4">
+          <LanguageSwitcher />
           <ThemeChanger />
           <Button
             variant="ghost"
             className="md:hidden"
+            aria-label={t("toggleMenu")}
+            aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
           >
             {mobileOpen ? (
@@ -57,12 +63,12 @@ export const Navbar = () => {
           <ul className="flex flex-col p-4 space-y-2 items-center text-center">
             <li>
               <Link href="/" className="block hover:text-primary-text">
-                Головна
+                {t("home")}
               </Link>
             </li>
             <li>
               <Link href="/prints" className="hover:text-primary-text">
-                Галерея
+                {t("gallery")}
               </Link>
             </li>
           </ul>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { useTranslations } from "next-intl";
 import type { PrintType } from "@/components/print/print-type";
 
 export function PrintsLightbox({
@@ -15,6 +16,7 @@ export function PrintsLightbox({
   onClose: () => void;
   initialImage?: string;
 }) {
+  const t = useTranslations();
   const images = [
     print.MainImage,
     ...(print.Images ?? []).filter((image) => image !== print.MainImage),
@@ -47,7 +49,7 @@ export function PrintsLightbox({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${print.Title} image preview`}
+      aria-label={t("imagePreview", { title: print.Title })}
       className="fixed inset-0 z-[100] flex flex-col bg-background/95 text-foreground"
     >
       <div className="flex items-center justify-between gap-2 bg-card/90 px-4 py-3">
@@ -61,7 +63,7 @@ export function PrintsLightbox({
             size="icon"
             variant="outline"
             className="text-foreground"
-            aria-label="Zoom out"
+            aria-label={t("zoomOut")}
             onClick={() => setZoom((value) => Math.max(value - 0.1, 0.5))}
           >
             −
@@ -71,7 +73,7 @@ export function PrintsLightbox({
             size="icon"
             variant="outline"
             className="text-foreground"
-            aria-label="Zoom in"
+            aria-label={t("zoomIn")}
             onClick={() => setZoom((value) => Math.min(value + 0.1, 3))}
           >
             +
@@ -82,14 +84,14 @@ export function PrintsLightbox({
             className="text-foreground"
             onClick={reset}
           >
-            Reset
+            {t("reset")}
           </Button>
           <Button
             type="button"
             size="icon"
             variant="outline"
             className="text-foreground"
-            aria-label="Close preview"
+            aria-label={t("closePreview")}
             onClick={onClose}
           >
             ✕
@@ -120,12 +122,14 @@ export function PrintsLightbox({
       >
         {images.length > 1 && (
           <>
+            {/* Centered with my-auto: a translate would clash with the Button's
+                press effect and move it away from the cursor. */}
             <Button
               type="button"
               variant="outline"
               size="icon"
-              aria-label="Previous image"
-              className="absolute left-4 top-1/2 z-10 -translate-y-1/2 text-foreground"
+              aria-label={t("previousImage")}
+              className="absolute inset-y-0 left-4 z-10 my-auto text-foreground"
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() =>
                 setIndex(
@@ -139,8 +143,8 @@ export function PrintsLightbox({
               type="button"
               variant="outline"
               size="icon"
-              aria-label="Next image"
-              className="absolute right-4 top-1/2 z-10 -translate-y-1/2 text-foreground"
+              aria-label={t("nextImage")}
+              className="absolute inset-y-0 right-4 z-10 my-auto text-foreground"
               onPointerDown={(event) => event.stopPropagation()}
               onClick={() =>
                 setIndex((current) => (current + 1) % images.length)
@@ -152,7 +156,7 @@ export function PrintsLightbox({
         )}
         <Image
           src={images[index]}
-          alt={`${print.Title} preview`}
+          alt={t("imagePreview", { title: print.Title })}
           width={1200}
           height={800}
           draggable={false}
@@ -170,7 +174,7 @@ export function PrintsLightbox({
             <button
               key={`${image}-${imageIndex}`}
               type="button"
-              aria-label={`View image ${imageIndex + 1}`}
+              aria-label={t("viewImage", { number: imageIndex + 1 })}
               onClick={() => setIndex(imageIndex)}
               className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-md border ${index === imageIndex ? "border-accent ring-2 ring-accent/70" : "border-border"}`}
             >

@@ -1,7 +1,3 @@
-"use client";
-
-import { useMemo, useState } from "react";
-
 import {
   Pagination,
   PaginationContent,
@@ -13,13 +9,15 @@ import {
 } from "@/components/ui/pagination";
 
 import { PrintCard } from "@/components/print/print-card";
+import { useTranslations } from "next-intl";
 import { PrintType } from "@/components/print/print-type";
 
 type Prints = {
+  /** Prints of the current page only. */
   prints: PrintType[];
+  currentPage: number;
+  totalPages: number;
 };
-
-const ITEMS_PER_PAGE = 9;
 
 type PageItem = number | "ellipsis-start" | "ellipsis-end";
 
@@ -57,46 +55,24 @@ function getPaginationItems(
   ];
 }
 
-export const PrintsList = ({ prints }: Prints) => {
-  const [currentPage, setCurrentPage] = useState(1);
+function getPageHref(page: number) {
+  return page === 1 ? "/prints" : `/prints?page=${page}`;
+}
 
-  const totalPages = Math.ceil(prints.length / ITEMS_PER_PAGE);
-
-  const visiblePrints = useMemo(() => {
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    const endIndex = startIndex + ITEMS_PER_PAGE;
-
-    return prints.slice(startIndex, endIndex);
-  }, [currentPage, prints]);
-
+export const PrintsList = ({ prints, currentPage, totalPages }: Prints) => {
+  const t = useTranslations();
   const paginationItems = getPaginationItems(currentPage, totalPages);
 
-  function changePage(page: number) {
-    if (page < 1 || page > totalPages || page === currentPage) {
-      return;
-    }
-
-    setCurrentPage(page);
-
-    // Keep the list visible after changing pages.
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  }
-
   if (prints.length === 0) {
-    return (
-      <p className="text-center text-muted-foreground">No prints found.</p>
-    );
+    return <p className="text-center text-muted-foreground">{t("noPrints")}</p>;
   }
 
   return (
     <div className="space-y-8">
       <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {visiblePrints.map((print, key) => {
+        {prints.map((print) => {
           return (
-            <li key={key}>
+            <li key={print.Id}>
               <PrintCard print={print} />
             </li>
           );
@@ -107,17 +83,16 @@ export const PrintsList = ({ prints }: Prints) => {
           <PaginationContent>
             <PaginationItem>
               <PaginationPrevious
-                href="#"
+                text={t("previous")}
+                aria-label={t("previousPage")}
+                href={getPageHref(Math.max(1, currentPage - 1))}
+                tabIndex={currentPage === 1 ? -1 : undefined}
                 aria-disabled={currentPage === 1}
                 className={
                   currentPage === 1
                     ? "pointer-events-none opacity-50"
                     : undefined
                 }
-                onClick={(event) => {
-                  event.preventDefault();
-                  changePage(currentPage - 1);
-                }}
               />
             </PaginationItem>
 
@@ -141,14 +116,10 @@ export const PrintsList = ({ prints }: Prints) => {
               return (
                 <PaginationItem key={item}>
                   <PaginationLink
-                    href="#"
+                    href={getPageHref(item)}
                     isActive={item === currentPage}
-                    aria-label={`Go to page ${item}`}
+                    aria-label={t("goToPage", { page: item })}
                     aria-current={item === currentPage ? "page" : undefined}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      changePage(item);
-                    }}
                   >
                     {item}
                   </PaginationLink>
@@ -158,17 +129,16 @@ export const PrintsList = ({ prints }: Prints) => {
 
             <PaginationItem>
               <PaginationNext
-                href="#"
+                text={t("next")}
+                aria-label={t("nextPage")}
+                href={getPageHref(Math.min(totalPages, currentPage + 1))}
+                tabIndex={currentPage === totalPages ? -1 : undefined}
                 aria-disabled={currentPage === totalPages}
                 className={
                   currentPage === totalPages
                     ? "pointer-events-none opacity-50"
                     : undefined
                 }
-                onClick={(event) => {
-                  event.preventDefault();
-                  changePage(currentPage + 1);
-                }}
               />
             </PaginationItem>
           </PaginationContent>
